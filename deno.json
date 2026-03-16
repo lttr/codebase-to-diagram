@@ -1,0 +1,5 @@
+{
+  "tasks": {
+    "render": "deno run --allow-read --allow-write skills/c4-diagram/scripts/render.ts"
+  }
+}

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>{{PROJECT_NAME}} - C4 Diagram</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 20px 20px 40px;
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: #f0f2f5;
+        color: #333;
+      }
+      header {
+        text-align: center;
+        margin-bottom: 16px;
+      }
+      header h1 {
+        margin: 0 0 4px;
+        font-size: 24px;
+      }
+      header p {
+        margin: 0;
+        color: #666;
+        font-size: 14px;
+      }
+
+      .breadcrumb {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 16px;
+        font-size: 14px;
+      }
+      .breadcrumb span {
+        color: #999;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 4px;
+        transition: all 0.15s;
+      }
+      .breadcrumb span:hover {
+        background: #e0e4ea;
+        color: #333;
+      }
+      .breadcrumb span.active {
+        background: #1168bd;
+        color: white;
+        cursor: default;
+        font-weight: 600;
+      }
+      .breadcrumb .sep {
+        cursor: default;
+        color: #ccc;
+        padding: 0;
+      }
+      .breadcrumb .sep:hover {
+        background: none;
+        color: #ccc;
+      }
+
+      .hint {
+        text-align: center;
+        font-size: 13px;
+        color: #888;
+        margin-bottom: 12px;
+      }
+      .hint .hl {
+        display: inline-block;
+        background: #dbeafe;
+        color: #1e40af;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-weight: 600;
+        border: 1px dashed #93b4e8;
+        cursor: default;
+      }
+
+      .diagram-wrap {
+        background: white;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        overflow: auto;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+      }
+      .diagram-wrap svg {
+        max-width: 100%;
+        height: auto;
+      }
+
+      /* Clickable nodes */
+      [data-clickable="true"] {
+        cursor: pointer !important;
+      }
+      [data-clickable="true"]:hover {
+        filter: brightness(1.1) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));
+      }
+
+      /* Source files panel */
+      .source-panel {
+        position: fixed;
+        top: 0;
+        right: -400px;
+        width: 380px;
+        height: 100vh;
+        background: white;
+        box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+        transition: right 0.25s ease;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+      }
+      .source-panel.open {
+        right: 0;
+      }
+      .source-panel-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .source-panel-header h3 {
+        margin: 0;
+        font-size: 16px;
+      }
+      .source-panel-close {
+        background: none;
+        border: none;
+        font-size: 20px;
+        cursor: pointer;
+        color: #666;
+        padding: 4px 8px;
+        border-radius: 4px;
+      }
+      .source-panel-close:hover {
+        background: #f0f0f0;
+      }
+      .source-panel-body {
+        padding: 16px 20px;
+        overflow-y: auto;
+        flex: 1;
+      }
+      .source-panel-body a {
+        display: block;
+        padding: 6px 10px;
+        margin-bottom: 4px;
+        color: #1168bd;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 13px;
+        font-family: "SF Mono", "Fira Code", monospace;
+        word-break: break-all;
+      }
+      .source-panel-body a:hover {
+        background: #f0f4f8;
+      }
+      .source-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.2);
+        z-index: 999;
+        display: none;
+      }
+      .source-overlay.open {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>{{PROJECT_NAME}}</h1>
+      <p>C4 Architecture Diagrams</p>
+    </header>
+    <nav class="breadcrumb" id="breadcrumb"></nav>
+    <div class="hint" id="hint"></div>
+    <div class="diagram-wrap" id="diagram-container"></div>
+
+    <!-- Source files panel -->
+    <div class="source-overlay" id="source-overlay"></div>
+    <div class="source-panel" id="source-panel">
+      <div class="source-panel-header">
+        <h3 id="source-panel-title">Source Files</h3>
+        <button class="source-panel-close" id="source-panel-close">
+          &times;
+        </button>
+      </div>
+      <div class="source-panel-body" id="source-panel-body"></div>
+    </div>
+
+    <script type="module">
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"
+
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: "base",
+        securityLevel: "loose",
+        flowchart: {
+          htmlLabels: true,
+          curve: "basis",
+          padding: 15,
+          nodeSpacing: 40,
+          rankSpacing: 60,
+        },
+        themeVariables: {
+          fontSize: "14px",
+          fontFamily: "system-ui, -apple-system, sans-serif",
+          primaryColor: "#438DD5",
+          primaryTextColor: "#fff",
+          primaryBorderColor: "#3C7FC0",
+          lineColor: "#888",
+          secondaryColor: "#85BBF0",
+          tertiaryColor: "#f4f4f4",
+        },
+      })
+
+      const repoPath = "{{REPO_PATH}}"
+      const levels = {{LEVELS_JSON}}
+
+      let currentLevel = "{{INITIAL_LEVEL}}"
+      const history = [currentLevel]
+
+      // Source panel
+      const sourcePanel = document.getElementById("source-panel")
+      const sourceOverlay = document.getElementById("source-overlay")
+      const sourcePanelBody = document.getElementById("source-panel-body")
+      const sourcePanelTitle = document.getElementById("source-panel-title")
+
+      function closeSourcePanel() {
+        sourcePanel.classList.remove("open")
+        sourceOverlay.classList.remove("open")
+      }
+
+      document.getElementById("source-panel-close").addEventListener("click", closeSourcePanel)
+      sourceOverlay.addEventListener("click", closeSourcePanel)
+
+      function showSourcePanel(nodeTitle, files) {
+        sourcePanelTitle.textContent = nodeTitle
+        sourcePanelBody.innerHTML = files
+          .map((f) => {
+            const absPath = repoPath + "/" + f
+            const vscodeUrl = "vscode://file/" + absPath
+            return `<a href="${vscodeUrl}" title="Open in VS Code">${f}</a>`
+          })
+          .join("")
+        sourcePanel.classList.add("open")
+        sourceOverlay.classList.add("open")
+      }
+
+      function updateBreadcrumb() {
+        const bc = document.getElementById("breadcrumb")
+        const items = history.map((lvl, i) => {
+          const isLast = i === history.length - 1
+          const span = `<span class="${isLast ? "active" : ""}" data-level="${lvl}">${levels[lvl].label}</span>`
+          return i > 0 ? `<span class="sep">\u203a</span>${span}` : span
+        })
+        bc.innerHTML = items.join("")
+        bc.querySelectorAll("span:not(.sep):not(.active)").forEach((el) => {
+          el.addEventListener("click", () => {
+            const target = el.dataset.level
+            const idx = history.indexOf(target)
+            if (idx >= 0) {
+              history.length = idx + 1
+              navigateTo(target)
+            }
+          })
+        })
+      }
+
+      function updateHint() {
+        document.getElementById("hint").innerHTML = levels[currentLevel].hint
+      }
+
+      async function renderDiagram(levelId) {
+        const container = document.getElementById("diagram-container")
+        container.innerHTML = '<div style="padding:40px;color:#999;">Rendering...</div>'
+        try {
+          const id = "c4-" + levelId + "-" + Date.now()
+          const { svg } = await mermaid.render(id, levels[levelId].code)
+          container.innerHTML = svg
+
+          const level = levels[levelId]
+          const svgEl = container.querySelector("svg")
+          if (!svgEl) return
+
+          // Attach click-to-drill-down handlers
+          const targets = level.clickTargets || {}
+          for (const [nodeId, targetLevel] of Object.entries(targets)) {
+            const nodeEl = svgEl.querySelector(`[id*="flowchart-${nodeId}-"]`)
+            if (nodeEl) {
+              nodeEl.setAttribute("data-clickable", "true")
+              nodeEl.style.cursor = "pointer"
+              nodeEl.addEventListener("click", (e) => {
+                e.stopPropagation()
+                if (!history.includes(targetLevel)) history.push(targetLevel)
+                navigateTo(targetLevel)
+              })
+            }
+          }
+
+          // Attach right-click for source files
+          const sourceMap = level.sourceMap || {}
+          for (const [nodeId, info] of Object.entries(sourceMap)) {
+            const nodeEl = svgEl.querySelector(`[id*="flowchart-${nodeId}-"]`)
+            if (nodeEl) {
+              nodeEl.addEventListener("contextmenu", (e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                showSourcePanel(info.title, info.files)
+              })
+            }
+          }
+        } catch (err) {
+          container.innerHTML = `<div style="padding:40px;color:#c00;">Render error: ${err.message}<br><pre style="font-size:11px;text-align:left;max-width:600px;overflow:auto">${err.stack || ""}</pre></div>`
+          console.error(err)
+        }
+      }
+
+      function navigateTo(levelId) {
+        currentLevel = levelId
+        closeSourcePanel()
+        updateBreadcrumb()
+        updateHint()
+        renderDiagram(levelId)
+      }
+
+      navigateTo(currentLevel)
+    </script>
+  </body>
+</html>
