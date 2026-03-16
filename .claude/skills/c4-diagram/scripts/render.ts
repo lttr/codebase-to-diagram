@@ -9,6 +9,7 @@
 interface DiagramData {
   projectName: string;
   repoPath: string;
+  repoUrl?: string; // GitHub/remote URL for source file links
   levels: Record<string, Level>;
   initialLevel: string;
 }
@@ -47,25 +48,25 @@ interface Edge {
   style?: "solid" | "dashed";
 }
 
-// Color maps
+// Color maps (dark theme)
 
 const NODE_COLORS: Record<string, { fill: string; stroke: string }> = {
-  person: { fill: "#08427B", stroke: "#052E56" },
-  system: { fill: "#1168BD", stroke: "#0B4884" },
-  container: { fill: "#438DD5", stroke: "#3C7FC0" },
-  component: { fill: "#438DD5", stroke: "#3C7FC0" },
-  external: { fill: "#666", stroke: "#444" },
+  person: { fill: "#1a4f8b", stroke: "#2563a8" },
+  system: { fill: "#1a5fb4", stroke: "#2d7cd6" },
+  container: { fill: "#2563a8", stroke: "#388bfd" },
+  component: { fill: "#2563a8", stroke: "#388bfd" },
+  external: { fill: "#2d333b", stroke: "#444c56" },
 };
 
 const GROUP_STYLES: Record<
   string,
   { fill: string; stroke: string; textColor: string }
 > = {
-  boundary: { fill: "#f0f4f8", stroke: "#888", textColor: "#333" },
-  ui: { fill: "#e8f0fe", stroke: "#438DD5", textColor: "#1e40af" },
-  data: { fill: "#e8e8f8", stroke: "#08427B", textColor: "#08427B" },
-  external: { fill: "#f4f4f4", stroke: "#555", textColor: "#333" },
-  nuxt: { fill: "#e8f8ee", stroke: "#1e8a3e", textColor: "#166b31" },
+  boundary: { fill: "#1c2028", stroke: "#30363d", textColor: "#8b949e" },
+  ui: { fill: "#0d1d33", stroke: "#1f6feb", textColor: "#58a6ff" },
+  data: { fill: "#16152b", stroke: "#6e40c9", textColor: "#a371f7" },
+  external: { fill: "#1c2028", stroke: "#30363d", textColor: "#8b949e" },
+  nuxt: { fill: "#0d261a", stroke: "#238636", textColor: "#3fb950" },
 };
 
 // HTML escaping
@@ -88,7 +89,7 @@ function buildHtmlLabel(node: Node): string {
   if (node.description) {
     const lines = node.description.split("\n").map(escapeHtml).join("<br>");
     const fontSize = node.type === "component" ? "11px" : "12px";
-    desc = `<br><span style='font-size:${fontSize}'>${lines}</span>`;
+    desc = `<br><span style='font-size:${fontSize};opacity:0.85'>${lines}</span>`;
   }
 
   const fileIcon =
@@ -96,7 +97,7 @@ function buildHtmlLabel(node: Node): string {
       ? ` <span style='font-size:10px' title='Has source files'>📄</span>`
       : "";
 
-  return `"<div style='text-align:center'>${title}${fileIcon}${desc}</div>"`;
+  return `"<div style='text-align:center;color:#e6edf3'>${title}${fileIcon}${desc}</div>"`;
 }
 
 // Map node type to classDef name
@@ -111,7 +112,7 @@ function classDefName(type: string): string {
 function generateMermaidCode(level: Level): string {
   const lines: string[] = [];
 
-  // Determine direction: use LR if any group has direction LR set
+  // Determine direction
   const direction =
     level.groups.some((g) => g.direction === "LR") && level.groups.length > 0
       ? "TB"
@@ -125,8 +126,9 @@ function generateMermaidCode(level: Level): string {
     if (!colors) continue;
     const name = classDefName(type);
     const strokeWidth = type === "external" ? "1px" : "2px";
+    const rx = "rx:12,ry:12";
     lines.push(
-      `    classDef ${name} fill:${colors.fill},stroke:${colors.stroke},color:#fff,stroke-width:${strokeWidth}`,
+      `    classDef ${name} fill:${colors.fill},stroke:${colors.stroke},color:#e6edf3,stroke-width:${strokeWidth},${rx}`,
     );
   }
   lines.push("");
@@ -186,7 +188,7 @@ function generateMermaidCode(level: Level): string {
         : GROUP_STYLES[group.style];
     if (colors) {
       lines.push(
-        `    style ${group.id} fill:${colors.fill},stroke:${colors.stroke},stroke-width:2px,stroke-dasharray:8,color:${colors.textColor}`,
+        `    style ${group.id} fill:${colors.fill},stroke:${colors.stroke},stroke-width:1px,stroke-dasharray:8,color:${colors.textColor},rx:12,ry:12`,
       );
     }
   }
@@ -271,6 +273,7 @@ async function main() {
   const html = template
     .replace(/\{\{PROJECT_NAME\}\}/g, escapeHtml(data.projectName))
     .replace("{{REPO_PATH}}", data.repoPath.replace(/\\/g, "/"))
+    .replace("{{REPO_URL}}", data.repoUrl || "")
     .replace("{{LEVELS_JSON}}", JSON.stringify(viewerLevels, null, 2))
     .replace("{{INITIAL_LEVEL}}", data.initialLevel);
 

@@ -9,25 +9,28 @@
       }
       body {
         margin: 0;
-        padding: 20px 20px 40px;
+        padding: 24px 24px 48px;
         font-family:
           system-ui,
           -apple-system,
           sans-serif;
-        background: #f0f2f5;
-        color: #333;
+        background: #0f1117;
+        color: #c9d1d9;
       }
       header {
         text-align: center;
-        margin-bottom: 16px;
+        margin-bottom: 20px;
       }
       header h1 {
         margin: 0 0 4px;
         font-size: 24px;
+        color: #e6edf3;
+        font-weight: 600;
+        letter-spacing: -0.3px;
       }
       header p {
         margin: 0;
-        color: #666;
+        color: #7d8590;
         font-size: 14px;
       }
 
@@ -40,54 +43,54 @@
         font-size: 14px;
       }
       .breadcrumb span {
-        color: #999;
+        color: #7d8590;
         cursor: pointer;
-        padding: 4px 8px;
-        border-radius: 4px;
-        transition: all 0.15s;
+        padding: 5px 12px;
+        border-radius: 8px;
+        transition: all 0.15s ease;
       }
       .breadcrumb span:hover {
-        background: #e0e4ea;
-        color: #333;
+        background: #1c2028;
+        color: #c9d1d9;
       }
       .breadcrumb span.active {
-        background: #1168bd;
+        background: #1f6feb;
         color: white;
         cursor: default;
         font-weight: 600;
       }
       .breadcrumb .sep {
         cursor: default;
-        color: #ccc;
+        color: #3d444d;
         padding: 0;
       }
       .breadcrumb .sep:hover {
         background: none;
-        color: #ccc;
+        color: #3d444d;
       }
 
       .hint {
         text-align: center;
         font-size: 13px;
-        color: #888;
-        margin-bottom: 12px;
+        color: #7d8590;
+        margin-bottom: 14px;
       }
       .hint .hl {
         display: inline-block;
-        background: #dbeafe;
-        color: #1e40af;
-        padding: 2px 8px;
-        border-radius: 4px;
+        background: rgba(56, 139, 253, 0.15);
+        color: #58a6ff;
+        padding: 2px 10px;
+        border-radius: 6px;
         font-weight: 600;
-        border: 1px dashed #93b4e8;
+        border: 1px solid rgba(56, 139, 253, 0.25);
         cursor: default;
       }
 
       .diagram-wrap {
-        background: white;
-        border-radius: 12px;
-        padding: 24px;
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        background: #161b22;
+        border-radius: 16px;
+        padding: 28px;
+        border: 1px solid #21262d;
         overflow: auto;
         display: flex;
         justify-content: center;
@@ -98,34 +101,48 @@
         height: auto;
       }
 
+      /* Edge labels */
+      .diagram-wrap .edgeLabel {
+        background: #161b22 !important;
+        color: #8b949e !important;
+      }
+      .diagram-wrap .edgeLabel span {
+        color: #8b949e !important;
+        background: #161b22 !important;
+        padding: 2px 6px;
+        border-radius: 4px;
+      }
+
       /* Clickable nodes */
       [data-clickable="true"] {
         cursor: pointer !important;
       }
       [data-clickable="true"]:hover {
-        filter: brightness(1.1) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));
+        filter: brightness(1.15) drop-shadow(0 2px 8px rgba(56, 139, 253, 0.3));
       }
 
       /* Source files panel */
       .source-panel {
         position: fixed;
         top: 0;
-        right: -400px;
-        width: 380px;
+        right: -420px;
+        width: 400px;
         height: 100vh;
-        background: white;
-        box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+        background: #161b22;
+        border-left: 1px solid #21262d;
+        box-shadow: -8px 0 24px rgba(0, 0, 0, 0.4);
         transition: right 0.25s ease;
         z-index: 1000;
         display: flex;
         flex-direction: column;
+        border-radius: 16px 0 0 16px;
       }
       .source-panel.open {
         right: 0;
       }
       .source-panel-header {
-        padding: 16px 20px;
-        border-bottom: 1px solid #eee;
+        padding: 18px 22px;
+        border-bottom: 1px solid #21262d;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -133,42 +150,47 @@
       .source-panel-header h3 {
         margin: 0;
         font-size: 16px;
+        color: #e6edf3;
+        font-weight: 600;
       }
       .source-panel-close {
         background: none;
         border: none;
         font-size: 20px;
         cursor: pointer;
-        color: #666;
+        color: #7d8590;
         padding: 4px 8px;
-        border-radius: 4px;
+        border-radius: 8px;
+        transition: all 0.15s;
       }
       .source-panel-close:hover {
-        background: #f0f0f0;
+        background: #1c2028;
+        color: #c9d1d9;
       }
       .source-panel-body {
-        padding: 16px 20px;
+        padding: 16px 22px;
         overflow-y: auto;
         flex: 1;
       }
       .source-panel-body a {
         display: block;
-        padding: 6px 10px;
+        padding: 8px 12px;
         margin-bottom: 4px;
-        color: #1168bd;
+        color: #58a6ff;
         text-decoration: none;
-        border-radius: 4px;
+        border-radius: 8px;
         font-size: 13px;
-        font-family: "SF Mono", "Fira Code", monospace;
+        font-family: "SF Mono", "Fira Code", "JetBrains Mono", monospace;
         word-break: break-all;
+        transition: background 0.15s;
       }
       .source-panel-body a:hover {
-        background: #f0f4f8;
+        background: #1c2028;
       }
       .source-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.2);
+        background: rgba(0, 0, 0, 0.5);
         z-index: 999;
         display: none;
       }
@@ -215,16 +237,22 @@
         themeVariables: {
           fontSize: "14px",
           fontFamily: "system-ui, -apple-system, sans-serif",
-          primaryColor: "#438DD5",
-          primaryTextColor: "#fff",
-          primaryBorderColor: "#3C7FC0",
-          lineColor: "#888",
-          secondaryColor: "#85BBF0",
-          tertiaryColor: "#f4f4f4",
+          primaryColor: "#388bfd",
+          primaryTextColor: "#e6edf3",
+          primaryBorderColor: "#1f6feb",
+          lineColor: "#3d444d",
+          secondaryColor: "#1c2028",
+          tertiaryColor: "#161b22",
+          mainBkg: "#161b22",
+          nodeBorder: "#30363d",
+          clusterBkg: "#1c2028",
+          clusterBorder: "#30363d",
+          edgeLabelBackground: "#161b22",
         },
       })
 
       const repoPath = "{{REPO_PATH}}"
+      const repoUrl = "{{REPO_URL}}"
       const levels = {{LEVELS_JSON}}
 
       let currentLevel = "{{INITIAL_LEVEL}}"
@@ -248,9 +276,13 @@
         sourcePanelTitle.textContent = nodeTitle
         sourcePanelBody.innerHTML = files
           .map((f) => {
+            // Prefer repoUrl (GitHub) if available, else fall back to local path
+            if (repoUrl) {
+              const url = repoUrl.replace(/\/$/, "") + "/tree/main/" + f
+              return `<a href="${url}" target="_blank" rel="noopener" title="View on GitHub">${f}</a>`
+            }
             const absPath = repoPath + "/" + f
-            const vscodeUrl = "vscode://file/" + absPath
-            return `<a href="${vscodeUrl}" title="Open in VS Code">${f}</a>`
+            return `<a href="${absPath}" title="${f}">${f}</a>`
           })
           .join("")
         sourcePanel.classList.add("open")
@@ -283,7 +315,7 @@
 
       async function renderDiagram(levelId) {
         const container = document.getElementById("diagram-container")
-        container.innerHTML = '<div style="padding:40px;color:#999;">Rendering...</div>'
+        container.innerHTML = '<div style="padding:40px;color:#7d8590;">Rendering...</div>'
         try {
           const id = "c4-" + levelId + "-" + Date.now()
           const { svg } = await mermaid.render(id, levels[levelId].code)
@@ -321,7 +353,7 @@
             }
           }
         } catch (err) {
-          container.innerHTML = `<div style="padding:40px;color:#c00;">Render error: ${err.message}<br><pre style="font-size:11px;text-align:left;max-width:600px;overflow:auto">${err.stack || ""}</pre></div>`
+          container.innerHTML = `<div style="padding:40px;color:#f85149;">Render error: ${err.message}<br><pre style="font-size:11px;text-align:left;max-width:600px;overflow:auto;color:#7d8590">${err.stack || ""}</pre></div>`
           console.error(err)
         }
       }

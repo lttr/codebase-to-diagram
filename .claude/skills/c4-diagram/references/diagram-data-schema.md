@@ -7,7 +7,8 @@ TypeScript interfaces defining the contract between Claude's codebase analysis a
 ```ts
 interface DiagramData {
   projectName: string;
-  repoPath: string; // absolute path to repo root (for source file links)
+  repoPath: string; // absolute path to repo root
+  repoUrl?: string; // GitHub/remote URL (e.g. "https://github.com/user/repo") - used for source file links
   levels: Record<string, Level>;
   initialLevel: string; // e.g. "context"
 }
@@ -47,25 +48,25 @@ interface Edge {
 }
 ```
 
-## Node type color mapping
+## Node type color mapping (dark theme)
 
-| Type      | Fill      | Stroke    | Text  |
-| --------- | --------- | --------- | ----- |
-| person    | `#08427B` | `#052E56` | white |
-| system    | `#1168BD` | `#0B4884` | white |
-| container | `#438DD5` | `#3C7FC0` | white |
-| component | `#438DD5` | `#3C7FC0` | white |
-| external  | `#666`    | `#444`    | white |
+| Type      | Fill      | Stroke    | Text      |
+| --------- | --------- | --------- | --------- |
+| person    | `#1a4f8b` | `#2563a8` | `#e6edf3` |
+| system    | `#1a5fb4` | `#2d7cd6` | `#e6edf3` |
+| container | `#2563a8` | `#388bfd` | `#e6edf3` |
+| component | `#2563a8` | `#388bfd` | `#e6edf3` |
+| external  | `#2d333b` | `#444c56` | `#e6edf3` |
 
-## Group style mapping
+## Group style mapping (dark theme)
 
 | Style    | Fill                       | Stroke    | Text Color |
 | -------- | -------------------------- | --------- | ---------- |
-| boundary | `#f0f4f8`                  | `#888`    | `#333`     |
-| ui       | `#e8f0fe`                  | `#438DD5` | `#1e40af`  |
-| data     | `#e8e8f8`                  | `#08427B` | `#08427B`  |
-| external | `#f4f4f4`                  | `#555`    | `#333`     |
-| nuxt     | `#e8f8ee`                  | `#1e8a3e` | `#166b31`  |
+| boundary | `#1c2028`                  | `#30363d` | `#8b949e`  |
+| ui       | `#0d1d33`                  | `#1f6feb` | `#58a6ff`  |
+| data     | `#16152b`                  | `#6e40c9` | `#a371f7`  |
+| external | `#1c2028`                  | `#30363d` | `#8b949e`  |
+| nuxt     | `#0d261a`                  | `#238636` | `#3fb950`  |
 | custom   | Uses `customColors` fields |           |            |
 
 ## Example JSON (2 levels)
@@ -74,6 +75,7 @@ interface Edge {
 {
   "projectName": "My App",
   "repoPath": "/home/user/code/my-app",
+  "repoUrl": "https://github.com/user/my-app",
   "initialLevel": "context",
   "levels": {
     "context": {

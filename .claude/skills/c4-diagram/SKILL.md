@@ -106,6 +106,8 @@ Build a mental model, then create the DiagramData JSON:
 
 Write the complete DiagramData JSON to `/tmp/c4-diagram-data.json`.
 
+Set `repoUrl` to the GitHub/remote URL if available (check git remote). Source file links will point to GitHub when set.
+
 Validate that:
 
 - `initialLevel` points to an existing level key
@@ -129,4 +131,4 @@ Tell the user the diagram is open. Mention:
 
 - Click highlighted nodes to drill down
 - Use breadcrumb to navigate back
-- Right-click nodes with 📄 to see source file links (open in VS Code)
+- Right-click nodes with 📄 to see source file links (opens on GitHub if repoUrl is set)
